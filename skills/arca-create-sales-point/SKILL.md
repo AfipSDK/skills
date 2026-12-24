@@ -11,7 +11,9 @@ Si el usuario ya tiene un ID y sólo pide retomar o consultar esa operación, us
 
 Usá el MCP `afipsdk`. Comprobá con `project_current` que la conexión corresponde al proyecto **Afip SDK / Web Services y Automatizaciones** (`product: afipsdk`). Si está conectado Factura SDK, pedí conectar el proyecto adecuado: no cambies de producto ni uses sus herramientas como sustituto.
 
-Distinguí `cuit` (contribuyente representado, entero o texto de 11 dígitos) de `username` (CUIT de quien inicia sesión en ARCA, cadena de 11 dígitos). No supongas que son iguales. Consultá `arca_credentials_list` con `cuit` igual al **username**, no al representado. Sólo devuelve metadatos. Si falta la credencial, indicá guardarla en Configuración → Credenciales de ARCA del proyecto y retomar; no pidas contraseñas, tokens ni claves privadas en el chat. Estas automatizaciones usan la credencial real de ARCA, incluso las de homologación.
+Distinguí `cuit` (contribuyente representado, entero o texto de 11 dígitos) de `username` (CUIT de quien inicia sesión en ARCA, cadena de 11 dígitos). No supongas que son iguales. Consultá `arca_credentials_list` con `cuit` igual al **username**, no al representado. Sólo devuelve metadatos. Si falta la credencial, indicá guardarla en Configuración → Credenciales de ARCA del proyecto y retomar; no pidas contraseñas, tokens ni claves privadas en el chat. La credencial debe corresponder al ambiente de la conexión.
+
+Verificá el ambiente antes de iniciar el alta. En desarrollo v2 (`dev`), la operación se simula con una credencial de desarrollo y no modifica ARCA. Sólo ahí podés indicar `sandbox.result`: `success` (predeterminado) o `error`. No presentes una simulación como un alta real. En producción y en proyectos sin ambientes, omití `sandbox`.
 
 ## Datos del alta
 
@@ -21,9 +23,11 @@ Pasá los campos directamente como argumentos, sin `automation` ni `params`: la 
 
 Usá un código exacto del enum de `sistema`. Por ejemplo, `MAW` es Factura Electrónica de Monotributo por Web Services y `RAW` es RECE para aplicativo y web services; `RLM`/`RLI` corresponden a Factura en Línea, no a Web Services. Si no está claro el sistema, preguntá el uso previsto antes de elegirlo. No derives la condición fiscal sólo del CUIT.
 
+Para contingencias de factura electrónica (RECE), usá `CAEA2485C` para responsable inscripto, `CAEA2485MC` para monotributo o `CAEA2485EC` para exento en IVA. Si el usuario pide selección automática, usá `CAEA`. El alias requiere que ARCA ofrezca exactamente una de esas tres opciones para el CUIT. Si no hay ninguna o hay varias, no reintentes con otro código por tu cuenta.
+
 Una consulta de puntos existentes puede evitar un alta repetida: para eso existe `automations_list_sales_points` con los mismos `cuit`/`username`, seguido de `automations_get`. Esa consulta no crea puntos. Si ya conocés el estado, no la repitas innecesariamente.
 
-Verificá la autorización para crear exactamente ese número, sistema y nombre para el CUIT indicado. El alta modifica ARCA real. No cambies a otro número después de un error ni asignes el punto a un emisor de Factura SDK sin un pedido adicional. Informá los datos que efectivamente confirme el proveedor.
+Verificá la autorización para crear exactamente ese número, sistema y nombre para el CUIT indicado. Fuera del sandbox, el alta modifica ARCA real. No cambies a otro número después de un error ni asignes el punto a un emisor de Factura SDK sin un pedido adicional. Informá los datos que efectivamente confirme el proveedor.
 
 ## Ejecución y seguimiento
 
