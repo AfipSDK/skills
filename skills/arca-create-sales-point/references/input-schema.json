@@ -33,6 +33,10 @@
       "enum": [
         "BFERCEL",
         "BFEWS",
+        "CAEA",
+        "CAEA2485C",
+        "CAEA2485EC",
+        "CAEA2485MC",
         "CF",
         "FEERCEL",
         "FEERCELP",
@@ -52,6 +56,23 @@
       "type": "string",
       "description": "Nombre de fantasía",
       "maxLength": 2000
+    },
+    "sandbox": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "string",
+          "description": "Resultado",
+          "enum": [
+            "success",
+            "error"
+          ],
+          "maxLength": 2000
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "description": "Simulación"
     }
   },
   "required": [
